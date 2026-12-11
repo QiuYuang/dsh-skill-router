@@ -532,6 +532,22 @@ window.__ModuleLoader__.load({
 
     exports.apply = (ctx) => {
       installI18n(ctx);
+      // Settings → <own entry in the left nav>: the same panel as a top-level
+      // section, so it is reachable without drilling into the plugin's page.
+      // `order` 25 puts it after agent-presets (20) and before market (40);
+      // the label is a function so it re-resolves after the locale binds.
+      ctx.slots.inject("settings.section", () =>
+        ctx.slots.register(
+          {
+            name: "settings.section",
+            id: "skill-router",
+            order: 25,
+            locale: NS,
+            label: () => t("title"),
+          },
+          SkillRouterCard,
+        ),
+      );
       // Settings → Plugins: the card renders inline under this bundle's
       // description. The slot key is the bundle package name and is a shared
       // namespace — a second registrant throws, and a throwing client apply

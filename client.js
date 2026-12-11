@@ -532,17 +532,35 @@ window.__ModuleLoader__.load({
 
     exports.apply = (ctx) => {
       installI18n(ctx);
-      // Settings → Plugins, inline under the bundle's description.
-      ctx.slots.inject("plugins.bundle.config", () =>
-        ctx.slots.register({ name: "plugins.bundle.config", key: "dsh-skill-router" }, SkillRouterCard),
-      );
-      // Older hosts: Settings → Plugins → plugin config row.
-      ctx.slots.inject("settings.plugin.item", () =>
-        ctx.slots.register(
+      // Settings → Plugins: the card renders inline under this bundle's
+      // description. The slot key is the bundle package name and is a shared
+      // namespace — a second registrant throws, and a throwing client apply
+      // takes the whole plugin down.
+      const disposeRow = [];
+      let bundleConfigLive = false;
+      ctx.slots.inject("plugins.bundle.config", () => {
+        bundleConfigLive = true;
+        // One form, one entry: drop the fallback row as soon as the inline
+        // slot exists, or the same table shows up twice.
+        while (disposeRow.length > 0) {
+          const dispose = disposeRow.pop();
+          if (typeof dispose === "function") dispose();
+        }
+        return ctx.slots.register(
+          { name: "plugins.bundle.config", key: "dsh-skill-router" },
+          SkillRouterCard,
+        );
+      });
+      // Older hosts have no inline slot; this is then the only entry.
+      ctx.slots.inject("settings.plugin.item", () => {
+        if (bundleConfigLive) return undefined;
+        const dispose = ctx.slots.register(
           { name: "settings.plugin.item", key: "skill-router", order: 120 },
           SkillRouterCard,
-        ),
-      );
+        );
+        disposeRow.push(dispose);
+        return dispose;
+      });
     };
 
     return exports;

@@ -44,5 +44,17 @@
       ]
     }
   },
-  "icon": "./icon.svg"
+  "icon": "./icon.svg",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/QiuYuang/dsh-skill-router.git"
+  },
+  "homepage": "https://github.com/QiuYuang/dsh-skill-router#readme",
+  "bugs": {
+    "url": "https://github.com/QiuYuang/dsh-skill-router/issues"
+  },
+  "author": "QiuYuang",
+  "publishConfig": {
+    "access": "public"
+  }
 }

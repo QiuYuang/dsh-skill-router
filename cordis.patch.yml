@@ -1,0 +1,13 @@
+# Entry id decides the plugin id inside the host and the client bundle module id;
+# both must match. client.js hard-codes `id: "dsh-skill-router"`, so the id is explicit.
+# `name` must be the full package name — resolving by directory name fails when the
+# profile's node_modules has no directory of that name.
+- insert:
+    - id: dsh-skill-router
+      name: 'dsh-skill-router'
+      config:
+        enabled: true
+        # off | pointer — `pointer` appends one short hint when a route matches.
+        mode: pointer
+        maxHintChars: 280
+        maxInjectionsPerRoutePerSession: 2
